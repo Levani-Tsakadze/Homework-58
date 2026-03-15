@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx expo:*)",
+      "Bash(mkdir -p \"c:/Users/Levani/OneDrive/Desktop/Group-58/Level-260/Homework/server\")",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}

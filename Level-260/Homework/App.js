@@ -1,0 +1,56 @@
+import { useEffect, useState } from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
+
+import LoginScreen from "./screens/LoginScreen";
+import SignupScreen from "./screens/SignupScreen";
+import ProfileScreen from "./screens/ProfileScreen";
+
+const Stack = createNativeStackNavigator();
+const API = "http://10.0.2.2:5000/api";
+
+export default function App() {
+  const [initialRoute, setInitialRoute] = useState(null);
+  const [autoUser, setAutoUser] = useState(null);
+
+  useEffect(() => {
+    const checkToken = async () => {
+      try {
+        const token = await AsyncStorage.getItem("token");
+        if (token) {
+          const res = await axios.get(`${API}/auth/autologin`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          setAutoUser(res.data.user);
+          setInitialRoute("Profile");
+        } else {
+          setInitialRoute("Login");
+        }
+      } catch {
+        setInitialRoute("Login");
+      }
+    };
+    checkToken();
+  }, []);
+
+  if (!initialRoute) return null;
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName={initialRoute}
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Signup" component={SignupScreen} />
+        <Stack.Screen
+          name="Profile"
+          component={ProfileScreen}
+          initialParams={autoUser ? { user: autoUser } : undefined}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
